@@ -10,12 +10,16 @@ namespace ATMSystem
             List<Account> acc = new List<Account>();
 
             //pre-defined accounts
-            Account acc1 = new Account("James Mark", "1111", "123456", 5670);
-            Account acc2 = new Account("Axel Piamonte", "1222", "234567", 15670);
-            Account acc3 = new Account("John Paul", "1333", "345678", 6708);
+            Account acc1 = new Account("James Mark", "100121", "123456", 5670.12m);
+            Account acc2 = new Account("Axel Piamonte", "100122", "234567", 15670);
+            Account acc3 = new Account("John Paul", "100123", "123456", 6708.87m);
+            Account acc4 = new Account("Brent", "100124", "123456", 9345.45m);
+            Account acc5 = new Account("b", "100125", "123456", 5645.25m);
             acc.Add(acc1);
             acc.Add(acc2);
             acc.Add(acc3);
+            acc.Add(acc4);
+            acc.Add(acc5);
             //=====================================================================
 
             ATM n = new ATM();
