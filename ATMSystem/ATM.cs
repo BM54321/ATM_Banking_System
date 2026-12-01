@@ -37,7 +37,7 @@ public class ATM
                 BlockLine("[1] Login");
                 BlockLine("[2] Create Account");
                 BlockLine("[3] Admin");
-                BlockLine("[4] Exit");
+                BlockLine("[0] Exit");
                 ChoicePrompt();
 
                 int choice = Convert.ToInt32(Console.ReadLine());
@@ -48,7 +48,7 @@ public class ATM
                     createUserAccount(accounts);
                 else if (choice == 3)
                     loginAdmin(accounts);
-                else if (choice == 4)
+                else if (choice == 0)
                     break;
 
             }
@@ -197,7 +197,7 @@ public class ATM
                 BlockLine("[4] Send");
                 BlockLine("[5] Transaction History");
                 BlockLine("[6] Profile");
-                BlockLine("[Q] Logout");
+                BlockLine("[0] Logout");
                 ChoicePrompt();
                 string choice = Console.ReadLine();
                 if (choice == "1")
@@ -210,7 +210,7 @@ public class ATM
                     Send(accounts);
                 else if (choice == "6")
                     accountProfile(accounts);
-                else if (choice == "Q" || choice == "q")
+                else if (choice == "0")
                     return;
                 else
                     continue;
@@ -232,7 +232,6 @@ public class ATM
             try
             {
 
-
                 Console.Clear();
                 spaceVertical();
                 Console.ForegroundColor = ConsoleColor.Cyan;
@@ -242,41 +241,114 @@ public class ATM
                 CenterLine("ADMIN MENU");
                 Console.ResetColor();
                 Console.WriteLine("\n");
-                BlockLine("[1] Create Account");
-                BlockLine("[2] Update Information");
-                BlockLine("[3] Delete User Information");
-                BlockLine("[4] Bank Statistic");
-                BlockLine("[5] Logout");
-
+                BlockLine("[1] Bank Statistic");
+                BlockLine("[2] View Users");
+                BlockLine("[Q] Logout");
                 ChoicePrompt();
-                int choice = Convert.ToInt16(Console.ReadLine());
-                if (choice == 1)
-                    createUserAccount(accounts);
-                if (choice == 2)
-                {
-
-                }
-                if (choice == 4)
-                    bankStatistics(accounts);
-                else if (choice == 5)
-                {
+                string choice = Console.ReadLine();
+                if (choice == "Q" || choice == "q")
                     return;
-                }
+                if (int.Parse(choice) == 1)
+                    bankStatistics(accounts);
+                if (int.Parse(choice) == 2)
+                    viewUsers(accounts);
                 else
                     continue;
+
+            }
+            catch (Exception)
+            {
+                continue;
+            }
+
+        }
+    }
+
+    public void viewUsers(List<Account> accounts)
+    {
+
+        while (true)
+        {
+            try
+            {
+                Console.Clear();
+                spaceVertical();
+                Console.ForegroundColor = ConsoleColor.Cyan;
+                CenterLine("================================");
+                CenterLine("ATM MACHINE");
+                CenterLine("================================");
+                CenterLine("USERS");
+                Console.ResetColor();
+                Console.WriteLine();
+                Console.Write("\n" + Pad() + "Total users : ");
+                WriteLine("" + accounts.Count(), ConsoleColor.Green);
+                Console.WriteLine();
+                string choice = "0";
+                int numlist = 1;
+                CenterLine("================================");
+                displayAcc(accounts, numlist, choice);
+                CenterLine("================================");
+                Console.WriteLine();
+                CenterLine("[0] Back   ⮜Prev[1]   [2]Next➤");
+                ChoicePrompt();
+                choice = Console.ReadLine();
+                if (choice == "0")
+                    return;
+                if (choice == "1")
+                    displayAcc(accounts, numlist, choice);
+                if(choice == "2")
+                    displayAcc(accounts, numlist, choice);
 
 
             }
             catch (Exception)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.Write(Pad() + "Invalid Input");
-                Console.ResetColor();
-                Console.ReadKey();
-                continue;
-            }
 
+            }
         }
+
+    }
+
+    public void displayAcc(List<Account> accounts, int numlist, string choice)
+    {
+        //10
+
+        if(choice == "0")
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                if (i < accounts.Count)
+                {
+                    Console.WriteLine(Pad() + " [{0}] {1}", numlist, accounts[i].getName());
+                }
+                else
+                {
+                    Console.WriteLine(Pad() + " [{0}]", numlist);
+
+                }
+                numlist++;
+            }
+        }
+        
+        //above 10
+        if (choice == "2")
+        {
+            
+            for (int i = 0; i < 10; i++)
+            {
+                if (i < accounts.Count)
+                {
+                    Console.WriteLine(Pad() + " [{0}] {1}", numlist, accounts[i].getName());
+                }
+                else
+                {
+                    Console.WriteLine(Pad() + " [{0}]", numlist);
+                }
+                numlist++;
+            }
+        }
+
+
     }
 
     public void Send(List<Account> accounts)
