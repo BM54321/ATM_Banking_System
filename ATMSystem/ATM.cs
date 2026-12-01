@@ -267,6 +267,7 @@ public class ATM
     public void viewUsers(List<Account> accounts)
     {
 
+        int page = 0;
         while (true)
         {
             try
@@ -283,10 +284,10 @@ public class ATM
                 Console.Write("\n" + Pad() + "Total users : ");
                 WriteLine("" + accounts.Count(), ConsoleColor.Green);
                 Console.WriteLine();
-                string choice = "0";
-                int numlist = 1;
+                int totalPages = Math.Max(1, (accounts.Count + 9) / 10);
+                string choice;
                 CenterLine("================================");
-                displayAcc(accounts, numlist, choice);
+                displayAcc(accounts, page);
                 CenterLine("================================");
                 Console.WriteLine();
                 CenterLine("[0] Back   ⮜Prev[1]   [2]Next➤");
@@ -294,10 +295,10 @@ public class ATM
                 choice = Console.ReadLine();
                 if (choice == "0")
                     return;
-                if (choice == "1")
-                    displayAcc(accounts, numlist, choice);
-                if(choice == "2")
-                    displayAcc(accounts, numlist, choice);
+                if (choice == "1" && page > 0)
+                    page--;
+                if (choice == "2" && page < totalPages - 1)
+                    page++;
 
 
             }
@@ -309,46 +310,21 @@ public class ATM
 
     }
 
-    public void displayAcc(List<Account> accounts, int numlist, string choice)
+    public void displayAcc(List<Account> accounts, int page)
     {
-        //10
-
-        if(choice == "0")
+        // 10 accounts per page
+        for (int i = 0; i < 10; i++)
         {
-            for (int i = 0; i < 10; i++)
+            int index = page * 10 + i;
+            if (index < accounts.Count)
             {
-                if (i < accounts.Count)
-                {
-                    Console.WriteLine(Pad() + " [{0}] {1}", numlist, accounts[i].getName());
-                }
-                else
-                {
-                    Console.WriteLine(Pad() + " [{0}]", numlist);
-
-                }
-                numlist++;
+                Console.WriteLine(Pad() + " [{0}] {1}", index + 1, accounts[index].getName());
+            }
+            else
+            {
+                Console.WriteLine(Pad() + " [{0}]", index + 1);
             }
         }
-        
-        //above 10
-        if (choice == "2")
-        {
-            
-            for (int i = 0; i < 10; i++)
-            {
-                if (i < accounts.Count)
-                {
-                    Console.WriteLine(Pad() + " [{0}] {1}", numlist, accounts[i].getName());
-                }
-                else
-                {
-                    Console.WriteLine(Pad() + " [{0}]", numlist);
-                }
-                numlist++;
-            }
-        }
-
-
     }
 
     public void Send(List<Account> accounts)
