@@ -9,7 +9,7 @@ namespace ATMSystem;
 public class ATM
 {
     Account currentAccount = null;
-    private int accountNumber = 100127;
+    private int accountNumber = 100151;
     private String adminUsername = null;
     private String adminPassword = null;
 
@@ -32,12 +32,13 @@ public class ATM
                 CenterLine("================================");
                 CenterLine("MENU");
                 Console.ResetColor();
-                Console.WriteLine("\n");
-
+                Console.WriteLine();
+                CenterLine("--------------------------------");             
                 BlockLine("[1] Login");
                 BlockLine("[2] Create Account");
                 BlockLine("[3] Admin");
                 BlockLine("[0] Exit");
+                CenterLine("--------------------------------");
                 ChoicePrompt();
 
                 int choice = Convert.ToInt32(Console.ReadLine());
@@ -58,7 +59,7 @@ public class ATM
         }
 
         Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.WriteLine();
+        Console.WriteLine("\n");
         CenterLine("==============================================");
         CenterLine("THANK YOU FOR USING ATM BANKING SYSTEM");
         CenterLine("==============================================");
@@ -111,20 +112,13 @@ public class ATM
 
             if (found)
             {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.Write("\n\n" + Pad() + "Login successful!");
-                Console.ResetColor();
-
+                messageText("Login successful!", ConsoleColor.Green);
                 Console.ReadKey();
-
                 userMenu(accounts);
                 return;
             }
 
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.Write("\n\n" + Pad() + "Wrong number or PIN");
-            Console.ResetColor();
-
+            messageText("Wrong username or password", ConsoleColor.Red);
             Console.ReadKey();
         }
     }
@@ -190,7 +184,8 @@ public class ATM
                 CenterLine("================================");
                 CenterLine("USER MENU");
                 Console.ResetColor();
-                Console.WriteLine("\n" + Pad() + "Wellcome " + currentAccount.getName() + "\n");
+                Console.WriteLine("\n" + Pad() + "Wellcome back " + currentAccount.getName() + "!\n");
+                CenterLine("--------------------------------");
                 BlockLine("[1] Check Balance");
                 BlockLine("[2] Deposit");
                 BlockLine("[3] Withraw");
@@ -198,6 +193,7 @@ public class ATM
                 BlockLine("[5] Transaction History");
                 BlockLine("[6] Profile");
                 BlockLine("[0] Logout");
+                CenterLine("--------------------------------");
                 ChoicePrompt();
                 string choice = Console.ReadLine();
                 if (choice == "1")
@@ -243,14 +239,14 @@ public class ATM
                 Console.WriteLine("\n");
                 BlockLine("[1] Bank Statistic");
                 BlockLine("[2] View Users");
-                BlockLine("[Q] Logout");
+                BlockLine("[0] Logout");
                 ChoicePrompt();
                 string choice = Console.ReadLine();
-                if (choice == "Q" || choice == "q")
+                if (choice == "0")
                     return;
-                if (int.Parse(choice) == 1)
+                if (choice == "1")
                     bankStatistics(accounts);
-                if (int.Parse(choice) == 2)
+                if (choice == "2")
                     viewUsers(accounts);
                 else
                     continue;
@@ -364,6 +360,11 @@ public class ATM
                     Write("\n" + Pad() + "Account not found", ConsoleColor.Yellow);
                     Console.ReadKey(); continue;
                 }
+                if(currentAccount.getNumber() == input)
+                {
+                    Write("\n\n" + Pad() + "Connot transfer to your own account", ConsoleColor.Red);
+                    Console.ReadKey(); continue;
+                }
 
                 while (true)
                 {
@@ -385,6 +386,8 @@ public class ATM
                         decimal amount;
                         Console.Write("\n" + Pad() + "  Amount : ₱");
                         amount = Convert.ToDecimal(Console.ReadLine());
+                        if (amount.ToString() == "Q" || amount.ToString() == "q")
+                            break;
                         if (amount <= 0)
                         {
                             Write("\n\n" + Pad() + "Invalid amount", ConsoleColor.Red);
@@ -392,7 +395,7 @@ public class ATM
                         }
                         if (amount > currentAccount.getBalance())
                         {
-                            Write("\n\n" + Pad() + "Insuficient balance", ConsoleColor.Yellow);
+                            Write("\n\n" + Pad() + "Insuficient balance", ConsoleColor.DarkYellow);
                             Console.ReadKey(); continue;
                         }
                         currentAccount.Transfer(receiver, amount);
@@ -411,8 +414,7 @@ public class ATM
             }
             catch (Exception)
             {
-                Write("\n\n" + Pad() + "Invalid input", ConsoleColor.Red);
-                Console.ReadKey(); continue;
+               
             }
 
         }
@@ -430,14 +432,16 @@ public class ATM
             CenterLine("================================");
             CenterLine("BANK STATISTIC");
             Console.ResetColor();
-            WriteLine("\n\n" + Pad() + "Total users : " + accounts.Count(), ConsoleColor.Green);
+            Console.Write("\n\n" + Pad() + "Total users : ");
+            WriteLine("" + accounts.Count(), ConsoleColor.Green);
             decimal totalMoney = 0;
             foreach (Account acc in accounts)
             {
                 totalMoney += acc.getBalance();
             }
-            WriteLine("\n" + Pad() + "Total money : ₱" + totalMoney.ToString("N2"), ConsoleColor.Green);
-            Console.Write("\n" + Pad() + "Enter [Q] to return ");
+            Console.Write("\n" + Pad() + "Total money : ₱");
+            Write("" + totalMoney.ToString("N2"), ConsoleColor.Green);
+            Console.Write("\n\n" + Pad() + "Enter [Q] to return ");
             string choice = Console.ReadLine();
             if (choice == "Q" || choice == "q")
                 return;
@@ -779,7 +783,7 @@ public class ATM
                     Console.Write("\n" + Pad() + "Account Number: " + accNum);
                     accountNumber++;
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Console.Write("\n" + Pad() + "Account created successfuly");
+                    Console.Write("\n\n" + Pad() + "Account created successfuly");
                     Console.ResetColor();
                     Console.Write("\n\n" + Pad() + "Press any key to proceed to login page....");
                     Console.ReadKey();
@@ -839,6 +843,13 @@ public class ATM
         int leftPadding = Math.Max(0, (Console.WindowWidth - text.Length) / 2);
         Console.WriteLine(new string(' ', leftPadding) + text);
     }
+    private void CenterLine(string text, ConsoleColor color)
+    {
+        int leftPadding = Math.Max(0, (Console.WindowWidth - text.Length) / 2);
+        Console.ForegroundColor = color;
+        Console.WriteLine(new string(' ', leftPadding) + text);
+        Console.ResetColor();
+    }
 
     private void CenterWrite(string text)
     {
@@ -867,9 +878,18 @@ public class ATM
         Console.WriteLine(text);
         Console.ResetColor();
     }
-
     public void spaceVertical()
     {
         Console.WriteLine("\n\n\n\n\n");
+    }
+
+    public void messageText(string text, ConsoleColor color)
+    {
+        Console.WriteLine("\n");
+        CenterLine("--------------------------------");
+        Console.ForegroundColor = color;
+        CenterLine("" + text);
+        Console.ResetColor();
+        CenterWrite("--------------------------------");
     }
 }

@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace ATMSystem
 {
-    internal class Test
+    internal class Transaction
     {
+
     }
 }
