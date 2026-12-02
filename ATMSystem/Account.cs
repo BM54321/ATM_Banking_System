@@ -64,6 +64,17 @@ public class Account
     {
         return history;
     }
+    // sum of all history entries of one type: "Deposit", "Withdraw", "Send" or "Receive"
+    public decimal getTotal(string type)
+    {
+        decimal total = 0;
+        foreach (Transaction t in history)
+        {
+            if (t.getType() == type)
+                total += t.getAmount();
+        }
+        return total;
+    }
     public void Deposit(decimal amount)
     {
         Balance += amount;

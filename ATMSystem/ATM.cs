@@ -155,17 +155,13 @@ public class ATM
 
             if (username == adminUsername && pass == adminPassword)
             {
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.Write("\n\n" + Pad() + "Login successful!");
-                Console.ResetColor();
+                messageText("Login successful!", ConsoleColor.Green);
                 Console.ReadKey();
                 adminMenu(accounts);
                 return;
             }
 
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.Write("\n\n" + Pad() + "Wrong number or PIN");
-            Console.ResetColor();
+            messageText("Wrong username or password", ConsoleColor.Red);
             Console.ReadKey();
         }
     }
@@ -205,7 +201,7 @@ public class ATM
                 else if (choice == "4")
                     Send(accounts);
                 else if (choice == "5")
-                    transactionHistory();
+                    transactionHistory(currentAccount);
                 else if (choice == "6")
                     accountProfile(accounts);
                 else if (choice == "0")
@@ -223,7 +219,7 @@ public class ATM
         }
     }
 
-    public void transactionHistory()
+    public void transactionHistory(Account account)
     {
         int page = 0;
         while (true)
@@ -238,7 +234,7 @@ public class ATM
             Console.ResetColor();
             Console.WriteLine("\n");
 
-            List<Transaction> list = currentAccount.getHistory();
+            List<Transaction> list = account.getHistory();
             int totalPages = Math.Max(1, (list.Count + 4) / 5);
 
             if (list.Count == 0)
@@ -264,14 +260,14 @@ public class ATM
                 Console.WriteLine();
             }
 
-            CenterLine("[0] Back   ⮜Prev[1]   [2]Next➤");
+            CenterLine("[0] Back   ⮜Prev[P]   [N]Next➤");
             ChoicePrompt();
             string choice = Console.ReadLine();
             if (choice == "0")
                 return;
-            if (choice == "1" && page > 0)
+            if ((choice == "P" || choice == "p") && page > 0)
                 page--;
-            if (choice == "2" && page < totalPages - 1)
+            if ((choice == "N" || choice == "n") && page < totalPages - 1)
                 page++;
         }
     }
@@ -336,21 +332,27 @@ public class ATM
                 WriteLine("" + accounts.Count(), ConsoleColor.Green);
                 Console.WriteLine();
                 int totalPages = Math.Max(1, (accounts.Count + 9) / 10);
+                if (page > totalPages - 1)
+                    page = totalPages - 1;
                 string choice;
                 CenterLine("================================");
                 displayAcc(accounts, page);
                 CenterLine("================================");
                 Console.WriteLine();
-                CenterLine("[0] Back   ⮜Prev[1]   [2]Next➤");
+                CenterLine("[0] Back   ⮜Prev[P]   [N]Next➤");
                 ChoicePrompt();
                 choice = Console.ReadLine();
                 if (choice == "0")
                     return;
-                if (choice == "1" && page > 0)
+                if ((choice == "P" || choice == "p") && page > 0)
                     page--;
-                if (choice == "2" && page < totalPages - 1)
+                if ((choice == "N" || choice == "n") && page < totalPages - 1)
                     page++;
 
+                // a number shown on this page opens that user
+                int number;
+                if (int.TryParse(choice, out number) && number > page * 10 && number <= Math.Min(accounts.Count, page * 10 + 10))
+                    userDetails(accounts, accounts[number - 1]);
 
             }
             catch (Exception)
@@ -363,19 +365,127 @@ public class ATM
 
     public void displayAcc(List<Account> accounts, int page)
     {
-        // 10 accounts per page
+        // 10 accounts per page: [no.] name ........ account number (right side)
         for (int i = 0; i < 10; i++)
         {
             int index = page * 10 + i;
+            string row = " [" + (index + 1).ToString().PadLeft(2) + "]";
             if (index < accounts.Count)
             {
-                Console.WriteLine(Pad() + " [{0}] {1}", index + 1, accounts[index].getName());
+                string number = accounts[index].getNumber();
+                string name = accounts[index].getName();
+                int nameWidth = Math.Max(1, BlockWidth - row.Length - number.Length - 2);
+                if (name.Length > nameWidth)
+                    name = name.Substring(0, nameWidth - 1) + "…";
+                Console.WriteLine(Pad() + row + " " + name.PadRight(nameWidth + 1) + number);
             }
             else
             {
-                Console.WriteLine(Pad() + " [{0}]", index + 1);
+                Console.WriteLine(Pad() + row);
             }
         }
+    }
+
+    public void userDetails(List<Account> accounts, Account account)
+    {
+        while (true)
+        {
+            Console.Clear();
+            spaceVertical();
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            CenterLine("================================");
+            CenterLine("ATM MACHINE");
+            CenterLine("================================");
+            CenterLine("USER DETAILS");
+            Console.ResetColor();
+            Console.WriteLine("\n\n" + Pad() + "--------------------------------");
+            Console.WriteLine(Pad() + " Name   | " + account.getName());
+            Console.WriteLine(Pad() + " Number | " + account.getNumber());
+            CenterLine("--------------------------------");
+            Console.WriteLine("\n");
+            BlockLine("[1] Edit Name");
+            BlockLine("[2] Edit PIN");
+            BlockLine("[3] Statistics");
+            BlockLine("[4] Transaction History");
+            BlockLine("[5] Delete Account");
+            BlockLine("[0] Back");
+            ChoicePrompt();
+            string choice = Console.ReadLine();
+            if (choice == "1")
+                updateName(account);
+            else if (choice == "2")
+                updatePIN(account);
+            else if (choice == "3")
+                userStatistics(account);
+            else if (choice == "4")
+                transactionHistory(account);
+            else if (choice == "5")
+            {
+                if (deleteAccount(accounts, account))
+                    return;
+            }
+            else if (choice == "0")
+                return;
+        }
+    }
+
+    public void userStatistics(Account account)
+    {
+        while (true)
+        {
+            Console.Clear();
+            spaceVertical();
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            CenterLine("================================");
+            CenterLine("ATM MACHINE");
+            CenterLine("================================");
+            CenterLine("USER STATISTIC");
+            Console.ResetColor();
+            Console.WriteLine("\n\n" + Pad() + "--------------------------------");
+            Console.WriteLine(Pad() + " Name           | " + account.getName());
+            Console.Write(Pad() + " Balance        | ₱");
+            Write(account.getBalance().ToString("N2"), ConsoleColor.Green);
+            Console.WriteLine();
+            Console.WriteLine(Pad() + " Total deposit  | ₱" + account.getTotal("Deposit").ToString("N2"));
+            Console.WriteLine(Pad() + " Total withdraw | ₱" + account.getTotal("Withdraw").ToString("N2"));
+            Console.WriteLine(Pad() + " Total sent     | ₱" + account.getTotal("Send").ToString("N2"));
+            CenterLine("--------------------------------");
+            Console.WriteLine("\n\n");
+            BlockWrite("◀Back[0]");
+            char choice = Char.ToUpper(Console.ReadKey().KeyChar);
+            if (choice == '0')
+                return;
+        }
+    }
+
+    public bool deleteAccount(List<Account> accounts, Account account)
+    {
+        Console.Clear();
+        spaceVertical();
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        CenterLine("================================");
+        CenterLine("ATM MACHINE");
+        CenterLine("================================");
+        CenterLine("DELETE ACCOUNT");
+        Console.ResetColor();
+        Console.WriteLine("\n\n" + Pad() + "--------------------------------");
+        Console.WriteLine(Pad() + " Name   | " + account.getName());
+        Console.WriteLine(Pad() + " Number | " + account.getNumber());
+        CenterLine("--------------------------------");
+        WriteLine("\n" + Pad() + "Delete this account permanently?", ConsoleColor.Red);
+        Console.WriteLine();
+        BlockLine("[Y] Yes, delete");
+        BlockLine("[N] No, cancel");
+        ChoicePrompt();
+        string choice = Console.ReadLine();
+        if (choice == "Y" || choice == "y")
+        {
+            accounts.Remove(account);
+            messageText("Account deleted", ConsoleColor.Green);
+            Console.ReadKey();
+            return true;
+        }
+        return false;
     }
 
     public void Send(List<Account> accounts)
@@ -412,12 +522,12 @@ public class ATM
                 }
                 if(!found)
                 {
-                    Write("\n" + Pad() + "Account not found", ConsoleColor.Yellow);
+                    messageText("Account not found", ConsoleColor.Yellow);
                     Console.ReadKey(); continue;
                 }
                 if(currentAccount.getNumber() == input)
                 {
-                    Write("\n\n" + Pad() + "Connot transfer to your own account", ConsoleColor.Red);
+                    messageText("Connot transfer to your own account", ConsoleColor.Red);
                     Console.ReadKey(); continue;
                 }
 
@@ -445,22 +555,22 @@ public class ATM
                             break;
                         if (amount <= 0)
                         {
-                            Write("\n\n" + Pad() + "Invalid amount", ConsoleColor.Red);
+                            messageText("Invalid amount", ConsoleColor.Red);
                             Console.ReadKey(); continue;
                         }
                         if (amount > currentAccount.getBalance())
                         {
-                            Write("\n\n" + Pad() + "Insuficient balance", ConsoleColor.DarkYellow);
+                            messageText("Insuficient balance", ConsoleColor.DarkYellow);
                             Console.ReadKey(); continue;
                         }
                         currentAccount.Transfer(receiver, amount);
-                        Write("\n\n" + Pad() + "Transfer success", ConsoleColor.Green);
+                        messageText("Transfer success", ConsoleColor.Green);
                         Console.ReadKey(); return;
 
                     }
                     catch
                     {
-                        Write("\n\n" + Pad() + "Invalid input", ConsoleColor.Red);
+                        messageText("Invalid input", ConsoleColor.Red);
                         Console.ReadKey(); continue;
                     }
                     
@@ -528,36 +638,32 @@ public class ATM
                 decimal amount;
                 if (!decimal.TryParse(input, out amount))
                 {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.Write("\n" + Pad() + "Invalid input");
-                    Console.ResetColor();
+                    messageText("Invalid input", ConsoleColor.Red);
                     Console.ReadKey();
                     continue;
                 }
                 if (amount <= 0)
                 {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.Write("\n" + Pad() + "Invalid amount");
-                    Console.ResetColor(); Console.ReadKey(); continue;
+                    messageText("Invalid amount", ConsoleColor.Red);
+                    Console.ReadKey();
+                    continue;
                 }
                 if (amount > currentAccount.getBalance())
                 {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.Write("\n" + Pad() + "Insuficient balance");
-                    Console.ResetColor(); Console.ReadKey(); continue;
+                    messageText("Insuficient balance", ConsoleColor.Red);
+                    Console.ReadKey();
+                    continue;
                 }
                 currentAccount.Withdraw(amount);
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.Write("\n" + Pad() + "Withdraw success");
-                Console.ResetColor(); Console.ReadKey(); return;
+                messageText("Withdraw success", ConsoleColor.Green);
+                Console.ReadKey();
+                return;
 
 
             }
             catch (Exception)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.Write("\n" + Pad() + "Invalid input");
-                Console.ResetColor();
+                messageText("Invalid input", ConsoleColor.Red);
                 Console.ReadKey();
                 continue;
             }
@@ -614,18 +720,18 @@ public class ATM
                 decimal amount;
                 if (!decimal.TryParse(input, out amount))
                 {                   
-                    Write("\n" + Pad() + "Invalid input", ConsoleColor.Red);
+                    messageText("Invalid input", ConsoleColor.Red);
                     Console.ReadKey();
                     continue;
                 }
                 if (amount <= 0)
                 {
-                    Write("\n" + Pad() + "Invalid amount", ConsoleColor.Red);
+                    messageText("Invalid amount", ConsoleColor.Red);
                     Console.ReadKey();
                     continue;
                 }
                 currentAccount.Deposit(amount);
-                Write("\n" + Pad() + "Deposit success", ConsoleColor.Green);
+                messageText("Deposit success", ConsoleColor.Green);
                 Console.ReadKey();
                 return;
 
@@ -688,10 +794,10 @@ public class ATM
             string choice = Console.ReadLine();
             //UPDATE NAME
             if (choice == "1")
-                updateName();
+                updateName(currentAccount);
             //UPDATE PIN
             if (choice == "2")
-                updatePIN();
+                updatePIN(currentAccount);
             if (choice == "0")
                 break;
 
@@ -700,7 +806,7 @@ public class ATM
 
     }
 
-    public void updateName()
+    public void updateName(Account account)
     {
         while (true)
         {
@@ -721,21 +827,21 @@ public class ATM
             }
             if (name.All(c => char.IsLetter(c) || char.IsWhiteSpace(c)))
             {
-                currentAccount.setName(name);
-                Write("\n\n" + Pad() + "Name updated successfuly", ConsoleColor.Green);
+                account.setName(name);
+                messageText("Name updated successfuly", ConsoleColor.Green);
                 Console.ReadKey();
                 return;
             }
             else
             {
-                Write("\n\n" + Pad() + "Invalid name. Numbers and special characters are not allowed", ConsoleColor.Red);
+                messageText("Invalid name. Numbers and special characters are not allowed", ConsoleColor.Red);
                 Console.ReadKey();
                 continue;
             }
         }
     }
 
-    public void updatePIN()
+    public void updatePIN(Account account)
     {
         while (true)
         {
@@ -747,9 +853,9 @@ public class ATM
             CenterLine("================================");
             CenterLine("UPDATE PIN");
             Console.ResetColor();
-            Console.WriteLine("\n" + Pad() + "Enter [Q] to cancel/exit");
+            WriteLine("\n" + Pad() + "Enter [Q] to cancel/exit", ConsoleColor.DarkGray);
             WriteLine("\n" + Pad() + "Enter a 6 digit PIN", ConsoleColor.Gray);
-            Console.Write(Pad() + "New PIN :");
+            Console.Write(Pad() + "New PIN : ");
             string pin = Console.ReadLine();
             if (pin == "Q" || pin == "q")
             {
@@ -757,20 +863,20 @@ public class ATM
             }
             if (!long.TryParse(pin, out _))
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.Write("\n\n" + Pad() + "Invalid PIN! Numbers only.");
-                Console.ResetColor();
+                messageText("Invalid PIN! Numbers only.", ConsoleColor.Red);
+                Console.ReadKey();
+                continue;
             }
             if (pin.Length == 6 && long.TryParse(pin, out _))
             {
-                currentAccount.setPIN(pin);
-                Write("\n\n" + Pad() + "PIN updated successfuly", ConsoleColor.Green);
+                account.setPIN(pin);
+                messageText("PIN updated successfuly", ConsoleColor.Green);
                 Console.ReadKey();
                 return;
             }
             else
             {
-                Write("\n\n" + Pad() + "PIN must contain exactly 6 numbers!", ConsoleColor.Red);
+                messageText("PIN must contain exactly 6 numbers!", ConsoleColor.Red);
                 Console.ReadKey();
                 continue;
             }
@@ -810,9 +916,7 @@ public class ATM
                 }
                 else
                 {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.Write("\n" + Pad() + "Invalid name. Numbers and special characters are not allowed");
-                    Console.ResetColor();
+                    messageText("Invalid name. Numbers and special characters are not allowed", ConsoleColor.Red);
                     Console.ReadKey();
                     continue;
                 }
@@ -826,9 +930,9 @@ public class ATM
                 }
                 if (!long.TryParse(pin, out _))
                 {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.Write(Pad() + "Invalid PIN! Numbers only.");
-                    Console.ResetColor();
+                    messageText("Invalid PIN! Numbers only.", ConsoleColor.Red);
+                    Console.ReadKey();
+                    continue;
                 }
                 if (pin.Length == 6 && long.TryParse(pin, out _))
                 {
@@ -837,18 +941,14 @@ public class ATM
                     accounts.Add(n);
                     Console.Write("\n" + Pad() + "Account Number: " + accNum);
                     accountNumber++;
-                    Console.ForegroundColor = ConsoleColor.Green;
-                    Console.Write("\n\n" + Pad() + "Account created successfuly");
-                    Console.ResetColor();
+                    messageText("Account created successfuly", ConsoleColor.Green);
                     Console.Write("\n\n" + Pad() + "Press any key to proceed to login page....");
                     Console.ReadKey();
                     return;
                 }
                 else
                 {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.Write(Pad() + "PIN must contain exactly 6 numbers!");
-                    Console.ResetColor();
+                    messageText("PIN must contain exactly 6 numbers!", ConsoleColor.Red);
                     Console.ReadKey();
                     continue;
                 }
@@ -857,9 +957,7 @@ public class ATM
             }
             catch (Exception)
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.Write(Pad() + "Invalid Input");
-                Console.ResetColor();
+                messageText("Invalid Input", ConsoleColor.Red);
                 Console.ReadKey();
                 continue;
             }
