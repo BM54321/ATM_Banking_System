@@ -8,6 +8,7 @@ public class Account
     private string AccountNumber;
     private string PIN;
     private decimal Balance;
+    private List<Transaction> history = new List<Transaction>();
 
     public Account(string name, string number, string pin)
     {
@@ -59,24 +60,32 @@ public class Account
     {
         return Balance;
     }
+    public List<Transaction> getHistory()
+    {
+        return history;
+    }
     public void Deposit(decimal amount)
     {
         Balance += amount;
+        history.Add(new Transaction("Deposit", amount, Balance));
     }
 
     public void Withdraw(decimal amount)
     {
         Balance -= amount;
+        history.Add(new Transaction("Withdraw", amount, Balance));
     }
     public void Transfer(Account receiver, decimal amount)
     {
         Balance -= amount;
-        receiver.Receive(amount);
+        history.Add(new Transaction("Send", amount, Balance, receiver.getNumber()));
+        receiver.Receive(amount, AccountNumber);
 
     }
-    private void Receive(decimal amount)
+    private void Receive(decimal amount, string from)
     {
         Balance += amount;
+        history.Add(new Transaction("Receive", amount, Balance, from));
     }
 
 }

@@ -204,6 +204,8 @@ public class ATM
                     Withdraw();
                 else if (choice == "4")
                     Send(accounts);
+                else if (choice == "5")
+                    transactionHistory();
                 else if (choice == "6")
                     accountProfile(accounts);
                 else if (choice == "0")
@@ -218,6 +220,59 @@ public class ATM
 
             }
 
+        }
+    }
+
+    public void transactionHistory()
+    {
+        int page = 0;
+        while (true)
+        {
+            Console.Clear();
+            spaceVertical();
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            CenterLine("================================");
+            CenterLine("ATM MACHINE");
+            CenterLine("================================");
+            CenterLine("TRANSACTION HISTORY");
+            Console.ResetColor();
+            Console.WriteLine("\n");
+
+            List<Transaction> list = currentAccount.getHistory();
+            int totalPages = Math.Max(1, (list.Count + 4) / 5);
+
+            if (list.Count == 0)
+                Console.WriteLine(Pad() + "No transactions yet\n");
+
+            // 5 per page, newest first
+            for (int i = 0; i < 5; i++)
+            {
+                int index = list.Count - 1 - (page * 5 + i);
+                if (index < 0)
+                    break;
+                Transaction t = list[index];
+                bool incoming = t.getType() == "Deposit" || t.getType() == "Receive";
+
+                string label = t.getType();
+                if (t.getOtherParty() != null)
+                    label += (t.getType() == "Send" ? " to " : " from ") + t.getOtherParty();
+
+                Console.WriteLine(Pad() + t.getDate().ToString("MMM dd, yyyy hh:mm tt"));
+                Console.Write(Pad() + label + "  ");
+                Write((incoming ? "+" : "-") + "₱" + t.getAmount().ToString("N2"), incoming ? ConsoleColor.Green : ConsoleColor.Red);
+                Console.WriteLine();
+                Console.WriteLine();
+            }
+
+            CenterLine("[0] Back   ⮜Prev[1]   [2]Next➤");
+            ChoicePrompt();
+            string choice = Console.ReadLine();
+            if (choice == "0")
+                return;
+            if (choice == "1" && page > 0)
+                page--;
+            if (choice == "2" && page < totalPages - 1)
+                page++;
         }
     }
 
