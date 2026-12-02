@@ -75,6 +75,12 @@ public class Account
         }
         return total;
     }
+
+    // all money this account has ever held: what is left plus everything that went out
+    public decimal getAllTimeMoney()
+    {
+        return Balance + getTotal("Withdraw") + getTotal("Send");
+    }
     public void Deposit(decimal amount)
     {
         Balance += amount;

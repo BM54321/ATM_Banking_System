@@ -449,6 +449,7 @@ public class ATM
             Console.WriteLine(Pad() + " Total deposit  | ₱" + account.getTotal("Deposit").ToString("N2"));
             Console.WriteLine(Pad() + " Total withdraw | ₱" + account.getTotal("Withdraw").ToString("N2"));
             Console.WriteLine(Pad() + " Total sent     | ₱" + account.getTotal("Send").ToString("N2"));
+            Console.WriteLine(Pad() + " All-time money | ₱" + account.getAllTimeMoney().ToString("N2"));
             CenterLine("--------------------------------");
             Console.WriteLine("\n\n");
             BlockWrite("◀Back[0]");
